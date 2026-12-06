@@ -1,1 +1,0 @@
-# skypulse-weather
