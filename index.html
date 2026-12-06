@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyPulse — Voice &amp; Weather Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="weather-default">
+  <!-- Dynamic Weather Background Layer -->
+  <div id="weatherBg" class="weather-bg">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div id="weatherParticles" class="weather-particles"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <span class="brand-icon">🌤</span>
+        <div>
+          <h1>SkyPulse</h1>
+          <p class="brand-sub">Voice Weather Assistant</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="toggle-pill" title="Auto-speak temperature after search">
+          <input type="checkbox" id="autoSpeakToggle" checked />
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">🔊 Auto-Speak</span>
+        </label>
+
+        <div class="unit-toggle" role="group" aria-label="Temperature Unit">
+          <button class="unit-btn active" data-unit="metric" id="btnMetric">°C</button>
+          <button class="unit-btn" data-unit="imperial" id="btnImperial">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search Bar (Text + Voice + Geolocation) -->
+    <section class="search-section">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="cityInput"
+          placeholder="Ask or type a city… e.g. 'Tokyo' or 'Weather in Paris'"
+          autocomplete="off"
+        />
+        <button class="icon-btn" id="micBtn" title="Ask by voice" aria-label="Voice search">🎤</button>
+        <button class="icon-btn" id="geoBtn" title="Use my current location" aria-label="Use my location">📍</button>
+        <button class="go-btn" id="searchBtn">Search</button>
+      </div>
+
+      <div class="voice-toast" id="voiceToast">
+        <span class="pulse-dot"></span>
+        <span id="voiceToastText">Listening… say a city or ask about the weather</span>
+      </div>
+
+      <div class="quick-cities">
+        <span class="quick-label">Try:</span>
+        <button class="chip" data-city="London">London</button>
+        <button class="chip" data-city="Tokyo">Tokyo</button>
+        <button class="chip" data-city="New York">New York</button>
+        <button class="chip" data-city="Mumbai">Mumbai</button>
+        <button class="chip" data-city="Paris">Paris</button>
+      </div>
+    </section>
+
+    <!-- Empty / Welcome State -->
+    <section id="welcomeState" class="welcome-card glass-card">
+      <div class="welcome-globe">🌍</div>
+      <h2>Welcome to SkyPulse</h2>
+      <p>Type any city above, or click <strong>🎤</strong> and ask <em>"What's the weather in Tokyo?"</em></p>
+      <div class="feature-pills">
+        <span class="f-pill">🎤 Voice &amp; Text Search</span>
+        <span class="f-pill">🔊 Speaks Temperature &amp; Advice</span>
+        <span class="f-pill">🎨 Dynamic Weather Backgrounds</span>
+        <span class="f-pill">⚡ No API Key Needed</span>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <section id="loadingState" class="loading-card glass-card hidden">
+      <div class="spinner"></div>
+      <p id="loadingText">Fetching live weather…</p>
+    </section>
+
+    <!-- Error State -->
+    <section id="errorState" class="error-card glass-card hidden">
+      <span class="error-icon">⚠️</span>
+      <p id="errorText">Could not find that city.</p>
+    </section>
+
+    <!-- Weather Dashboard -->
+    <main id="weatherDashboard" class="dashboard hidden">
+      <!-- Hero Card -->
+      <section class="hero-card glass-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-city" id="heroCity">—</div>
+            <div class="hero-coords" id="heroCoords">—</div>
+          </div>
+          <div class="hero-badges">
+            <span class="badge badge-primary" id="heroDesc">—</span>
+            <span class="badge badge-secondary" id="heroHiLo">—</span>
+          </div>
+        </div>
+
+        <div class="hero-main">
+          <div class="hero-emoji" id="heroEmoji">☀️</div>
+          <div class="hero-temp-wrap">
+            <div class="hero-temp" id="heroTemp">--°</div>
+            <div class="hero-feels" id="heroFeels">Feels like --°</div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="speak-btn" id="speakBtn">
+            <span id="speakBtnIcon">🔊</span>
+            <span id="speakBtnText">Hear Weather Assistant</span>
+          </button>
+          <div class="assistant-quote" id="assistantQuote"></div>
+        </div>
+      </section>
+
+      <!-- Metrics Grid -->
+      <section class="metrics-grid">
+        <div class="metric-card glass-card">
+          <div class="metric-label">💧 Humidity</div>
+          <div class="metric-value" id="mHumidity">--%</div>
+        </div>
+        <div class="metric-card glass-card">
+          <div class="metric-label">💨 Wind</div>
+          <div class="metric-value" id="mWind">--</div>
+        </div>
+        <div class="metric-card glass-card">
+          <div class="metric-label">🌡 Pressure</div>
+          <div class="metric-value" id="mPressure">-- hPa</div>
+        </div>
+        <div class="metric-card glass-card">
+          <div class="metric-label">☁️ Cloud Cover</div>
+          <div class="metric-value" id="mClouds">--%</div>
+        </div>
+        <div class="metric-card glass-card">
+          <div class="metric-label">🌅 Sunrise</div>
+          <div class="metric-value" id="mSunrise">--:--</div>
+        </div>
+        <div class="metric-card glass-card">
+          <div class="metric-label">🌇 Sunset</div>
+          <div class="metric-value" id="mSunset">--:--</div>
+        </div>
+      </section>
+
+      <!-- Air Quality -->
+      <section class="aqi-card glass-card" id="aqiCard">
+        <div class="section-hdr">🌿 Air Quality (European AQI)</div>
+        <div class="aqi-row">
+          <span class="aqi-badge" id="aqiLabel">—</span>
+          <div class="aqi-bar-bg">
+            <div class="aqi-bar-fill" id="aqiBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hourly Forecast -->
+      <section class="glass-card section-block">
+        <div class="section-hdr">⏱ Next 24 Hours</div>
+        <div class="hourly-row" id="hourlyRow"></div>
+      </section>
+
+      <!-- 5-Day Forecast -->
+      <section class="glass-card section-block">
+        <div class="section-hdr">📅 5-Day Forecast</div>
+        <div class="forecast-list" id="forecastList"></div>
+      </section>
+
+      <!-- Voice & Text Weather Assistant -->
+      <section class="glass-card section-block assistant-section">
+        <div class="section-hdr">🤖 Ask SkyPulse Assistant (Voice or Text)</div>
+        <div class="chat-log" id="chatLog">
+          <div class="chat-msg bot">
+            Ask me anything about the weather — e.g. <em>"Should I carry an umbrella?"</em>, <em>"What should I wear?"</em>, or <em>"Weather in Berlin"</em>.
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Ask a question or request another city…" autocomplete="off" />
+          <button class="icon-btn" id="chatMicBtn" title="Ask by voice">🎤</button>
+          <button class="go-btn" id="chatSendBtn">Ask</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
